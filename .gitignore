@@ -1,0 +1,40 @@
+# Unreal Engine
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+*.vcxproj
+*.sln
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.xcodeproj
+*.xcworkspace
+*.code-workspace
+
+# Visual Studio
+.vs/
+*.user
+*.aps
+*.ncb
+*.obj
+*.pdb
+*.ipch
+*.log
+*.tlog
+
+# Rider
+.idea/
+*.sln.DotSettings.user
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Project-specific
+Content/Plugins/
