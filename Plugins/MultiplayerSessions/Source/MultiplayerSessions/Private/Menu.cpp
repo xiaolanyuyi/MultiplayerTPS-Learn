@@ -27,10 +27,10 @@ void UMenu::MenuSetup(int32 NumOfPublicConnections, FString TypeOfMatch, FString
 	SetVisibility(ESlateVisibility::Visible);
 	SetIsFocusable(true);
 
-	TObjectPtr<UWorld> World = GetWorld();
+	UWorld* World = GetWorld();
 	if (World)
 	{
-		TObjectPtr<APlayerController> PlayerController = World->GetFirstPlayerController();
+		APlayerController* PlayerController = World->GetFirstPlayerController();
 		if (PlayerController)
 		{
 			FInputModeUIOnly InputModeData;
@@ -41,7 +41,7 @@ void UMenu::MenuSetup(int32 NumOfPublicConnections, FString TypeOfMatch, FString
 		}
 	}
 
-	TObjectPtr<UGameInstance> GameInstance = GetGameInstance();
+	UGameInstance* GameInstance = GetGameInstance();
 	if (GameInstance)
 	{
 		MultiplayerSessionsSubsystem = GameInstance->GetSubsystem<UMultiplayerSessionsSubsystem>();
@@ -113,7 +113,7 @@ void UMenu::OnCreateSession(bool bWasSuccessful)
 					);
 		}
 
-		TObjectPtr<UWorld> World = GetWorld();
+		UWorld* World = GetWorld();
         if (World)
         {
         	World->ServerTravel(PathToLobby);
@@ -204,88 +204,68 @@ void UMenu::OnJoinSession(EOnJoinSessionCompleteResult::Type Result)
 				ErrorMsg
 				);
 		}
-	} 
-	else
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1,
-				5.0f,
-				FColor::Green,
-				FString::Printf(TEXT("Join Session Success"))
-				);
-		}
+		JoinButton->SetIsEnabled(true);
+		return;
 	}
 
-	// --- 第 1 层：获取 OnlineSubsystem 并验证 ---
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1,
+			5.0f,
+			FColor::Green,
+			FString::Printf(TEXT("Join Session Success"))
+			);
+	}
+
 	IOnlineSubsystem* Subsystem = IOnlineSubsystem::Get();
-	
 	if (Subsystem)
 	{
-		// --- 第 2 层：获取 SessionInterface 并验证 ---
 		IOnlineSessionPtr SessionInterface = Subsystem->GetSessionInterface();
 		if (SessionInterface.IsValid())
 		{
-			// 从已加入的会话中解析出连接地址（IP:Port）
 			FString Address;
 			SessionInterface->GetResolvedConnectString(NAME_GameSession, Address);
 
-			// --- 第 3 层：获取 PlayerController 并验证 ---
+			if (Address.IsEmpty())
+			{
+				if (GEngine)
+				{
+					GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Address is empty! Cannot travel to session."));
+				}
+				return;
+			}
+
 			APlayerController* PlayerController = GetGameInstance()->GetFirstLocalPlayerController();
 			if (PlayerController)
 			{
-				// 一切就绪：客户端旅行到目标会话服务器
 				PlayerController->ClientTravel(Address, ETravelType::TRAVEL_Absolute);
 				if (GEngine)
 				{
-					GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, TEXT("Traveling to session..."));
+					GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, FString::Printf(TEXT("Traveling to session at address: %s"), *Address));
 				}
-				// 补充检查：地址是否为空（防止 ClientTravel 失效）
-				if (Address == "")
-				{
-					if (GEngine)
-					{
-						GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("Address is empty! Cannot travel to session."));
-					}
-				}
-				else {
-					// 地址有效，打印目标地址便于调试
-					if (GEngine)
-					{
-						GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, FString::Printf(TEXT("Traveling to session at address: %s"), *Address));
-					}
-				}
-			} else
+			}
+			else
 			{
-				// PlayerController 为空，无法执行 ClientTravel
 				if (GEngine)
 				{
 					GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("PlayerController is null! Cannot travel to session."));
 				}
 			}
-
 		}
 		else
 		{
-			// SessionInterface 无效，无法获取连接字符串
 			if (GEngine)
 			{
 				GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("SessionInterface is invalid! Cannot get connect string."));
 			}
 		}
-	} 
+	}
 	else
 	{
-		// OnlineSubsystem 为空（可能未配置或未初始化），无法获取 SessionInterface
 		if (GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, TEXT("OnlineSubsystem is null! Cannot get session interface."));
 		}
-	}
-	
-	if (Result != EOnJoinSessionCompleteResult::Success)
-	{
-		JoinButton->SetIsEnabled(true);
 	}
 
 }
@@ -336,7 +316,7 @@ void UMenu::JoinButtonClicked()
 	JoinButton->SetIsEnabled(false);
 	if (MultiplayerSessionsSubsystem)
 	{
-		MultiplayerSessionsSubsystem->FindSessions(10000);
+		MultiplayerSessionsSubsystem->FindSessions(100);
 	}
 }
 
@@ -349,10 +329,10 @@ void UMenu::JoinButtonClicked()
 void UMenu::MenuTearDown()
 {
 	RemoveFromParent();
-	TObjectPtr<UWorld> World = GetWorld();
+	UWorld* World = GetWorld();
 	if (World)
 	{
-		TObjectPtr<APlayerController> PlayerController = World->GetFirstPlayerController();
+		APlayerController* PlayerController = World->GetFirstPlayerController();
 		if (PlayerController)
 		{
 			FInputModeGameOnly InputModeData;
