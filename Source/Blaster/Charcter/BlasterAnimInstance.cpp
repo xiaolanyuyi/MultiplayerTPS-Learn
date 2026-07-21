@@ -1,0 +1,32 @@
+﻿#include "BlasterAnimInstance.h"
+#include "Blaster/Charcter/BlasterCharacter.h"
+#include "GameFramework/CharacterMovementComponent.h"
+
+void UBlasterAnimInstance::NativeInitializeAnimation()
+{
+	Super::NativeInitializeAnimation();
+
+	BlasterCharacter = Cast<ABlasterCharacter>(TryGetPawnOwner());
+	if (BlasterCharacter)
+	{
+		CharacterMovement = BlasterCharacter->GetCharacterMovement();
+	}
+}
+
+void UBlasterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
+{
+	Super::NativeUpdateAnimation(DeltaSeconds);
+
+	if (!BlasterCharacter)
+	{
+		BlasterCharacter = Cast<ABlasterCharacter>(TryGetPawnOwner());
+		if (!BlasterCharacter) return;
+		CharacterMovement = BlasterCharacter->GetCharacterMovement();
+	}
+
+	if (!CharacterMovement) return;
+
+	GroundSpeed = BlasterCharacter->GetVelocity().Size2D();
+	bIsInAir = CharacterMovement->IsFalling();
+	bIsAccelerating = CharacterMovement->GetCurrentAcceleration().SizeSquared2D() > 0.f;
+}
