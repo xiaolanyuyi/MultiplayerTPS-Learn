@@ -1,4 +1,4 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Blaster/Public/GM_BlasterGameMode.h"
+#include "Blaster/Public/BlasterGameMode.h"

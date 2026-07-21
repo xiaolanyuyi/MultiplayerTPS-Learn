@@ -4,13 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
-#include "GM_BlasterGameMode.generated.h"
+#include "BlasterGameMode.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class BLASTER_API AGM_BlasterGameMode : public AGameModeBase
+class BLASTER_API ABlasterGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 };
