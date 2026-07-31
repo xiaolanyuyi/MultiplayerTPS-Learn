@@ -3,7 +3,6 @@
 
 #include "Menu.h"
 #include "MultiplayerSessionsSubsystem.h"
-#include "GameFramework/GameSession.h"
 
 /**
  * 初始化菜单并将其显示在屏幕上。
@@ -19,7 +18,7 @@
  */
 void UMenu::MenuSetup(int32 NumOfPublicConnections, FString TypeOfMatch, FString LobbyPath)
 {
-	PathToLobby = FString::Printf(TEXT("%s?listen"), *LobbyPath);
+	PathToLobby = LobbyPath.Contains(TEXT("?")) ? LobbyPath : FString::Printf(TEXT("%s?listen"), *LobbyPath);
 	NumPublicConnections = NumOfPublicConnections;
 	MatchType = TypeOfMatch;
 
@@ -83,10 +82,18 @@ bool UMenu::Initialize()
 
 /**
  * 控件析构前回调。
- * 在控件被销毁前清理菜单状态。
+ * 解绑 Subsystem 委托，并在控件被销毁前清理菜单状态。
  */
 void UMenu::NativeDestruct()
 {
+	if (MultiplayerSessionsSubsystem)
+	{
+		MultiplayerSessionsSubsystem->MultiplayerOnCreateSessionComplete.RemoveDynamic(this, &ThisClass::OnCreateSession);
+		MultiplayerSessionsSubsystem->MultiplayerOnFindSessionsComplete.RemoveAll(this);
+		MultiplayerSessionsSubsystem->MultiplayerOnJoinSessionComplete.RemoveAll(this);
+		MultiplayerSessionsSubsystem->MultiplayerOnDestroySessionComplete.RemoveDynamic(this, &ThisClass::OnDestroySession);
+		MultiplayerSessionsSubsystem->MultiplayerOnStartSessionComplete.RemoveDynamic(this, &ThisClass::OnStartSession);
+	}
 	MenuTearDown();
 	Super::NativeDestruct();
 }
@@ -158,7 +165,7 @@ void UMenu::OnFindSessions(const TArray<FOnlineSessionSearchResult>& SessionResu
 			);
 	}
 
-	for (auto Result : SessionResults)
+	for (const auto& Result : SessionResults)
 	{
 		FString SettingsValue;
 		Result.Session.SessionSettings.Get(FName("MatchType"), SettingsValue);
@@ -168,8 +175,6 @@ void UMenu::OnFindSessions(const TArray<FOnlineSessionSearchResult>& SessionResu
 			{
 				GEngine->AddOnScreenDebugMessage(0, 2.f, FColor::Green, TEXT("Find Session Results"));
 			}
-			Result.Session.SessionSettings.bUseLobbiesIfAvailable = true;
-			Result.Session.SessionSettings.bUsesPresence = true;
 			MultiplayerSessionsSubsystem->JoinSession(Result);
 			return;
 		}

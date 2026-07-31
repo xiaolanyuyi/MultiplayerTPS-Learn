@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "OnlineSubsystemTypes.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/Button.h"
 #include "OnlineSessionSettings.h"
@@ -42,7 +41,6 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void MenuSetup(int32 NumOfPublicConnections = 4, FString TypeOfMatch = FString(TEXT("Battle_yuyi")), FString LobbyPath = FString(TEXT("/Game/Map/Lobby")));
 
-protected:
 	/**
 	 * 控件初始化。
 	 * 绑定 HostButton 和 JoinButton 的点击事件。
@@ -51,9 +49,10 @@ protected:
 	 */
 	virtual bool Initialize() override;
 
+protected:
 	/**
 	 * 控件析构前回调。
-	 * 清理菜单状态并调用父类 NativeDestruct。
+	 * 解绑 Subsystem 委托，并清理菜单状态。
 	 */
 	virtual void NativeDestruct() override;
 
@@ -137,5 +136,5 @@ private:
 	/** 匹配类型标识（默认 "Battle_yuyi"） */
 	FString MatchType{TEXT("Battle_yuyi")};
 	
-	FString PathToLobby{TEXT("/Game/Maps/Lobby?listen")};
+	FString PathToLobby{TEXT("/Game/Map/Lobby")};
 };
