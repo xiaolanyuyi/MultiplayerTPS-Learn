@@ -129,13 +129,14 @@ void UMultiplayerSessionsSubsystem::CreateSession(int32 NumPublicConnections, FS
 /**
  * 查找可用会话。
  *
- * 配置搜索参数（最大结果数、是否 LAN 查询、启用 Presence 过滤），
+ * 配置搜索参数（最大结果数、是否 LAN 查询、启用 Presence 过滤、可选 MatchType 过滤），
  * 然后调用 FindSessions 发起查找请求。
  * 查找请求失败时，清理委托句柄并广播空结果。
  *
  * @param MaxSearchResults 最大搜索结果数量
+ * @param MatchType 比赛类型标识，为空时不作为过滤条件
  */
-void UMultiplayerSessionsSubsystem::FindSessions(int32 MaxSearchResults)
+void UMultiplayerSessionsSubsystem::FindSessions(int32 MaxSearchResults, FString MatchType)
 {
 	if (!SessionInterface.IsValid())
 	{
@@ -150,6 +151,10 @@ void UMultiplayerSessionsSubsystem::FindSessions(int32 MaxSearchResults)
 	LastSessionSearch->MaxSearchResults = MaxSearchResults;
 	LastSessionSearch->bIsLanQuery = IOnlineSubsystem::Get()->GetSubsystemName() == "NULL" ? true : false;
 	LastSessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
+	if (!MatchType.IsEmpty())
+	{
+		LastSessionSearch->QuerySettings.Set(FName("MatchType"), MatchType, EOnlineComparisonOp::Equals);
+	}
 
 	UWorld* World = GetWorld();
 	if (!World)
@@ -322,6 +327,15 @@ void UMultiplayerSessionsSubsystem::OnFindSessionsComplete(bool bWasSuccessful)
 		}
 		MultiplayerOnFindSessionsComplete.Broadcast(TArray<FOnlineSessionSearchResult>(), bWasSuccessful);
 		return;
+	}
+
+	// UE 5.5 的 Steam 子系统不会把 bUseLobbiesIfAvailable 序列化进 lobby 数据，
+	// 客户端解析搜索结果时它恒为 false，而 FOnlineSessionSteam::JoinSession 要求
+	// 它与 bUsesPresence 必须一致，否则直接返回 UnknownError(5)。
+	// 这里对 lobby 类型结果做归一化，使 JoinSession 能真正进入 Steam JoinLobby 流程。
+	for (FOnlineSessionSearchResult& Result : LastSessionSearch->SearchResults)
+	{
+		Result.Session.SessionSettings.bUseLobbiesIfAvailable = Result.Session.SessionSettings.bUsesPresence;
 	}
 
 	MultiplayerOnFindSessionsComplete.Broadcast(LastSessionSearch->SearchResults, bWasSuccessful);

@@ -71,10 +71,13 @@ public:
 	/**
 	 * 查找可用会话。
 	 * 搜索启用了 Presence 的公开会话。
+	 * 可选按 MatchType 过滤（Steam 会将其作为 lobby 数据字符串过滤条件），
+	 * 避免搜索结果被其他使用相同 AppId 的游戏会话污染。
 	 *
 	 * @param MaxSearchResults 最大搜索结果数量
+	 * @param MatchType 比赛类型标识，为空时不进行过滤
 	 */
-	void FindSessions(int32 MaxSearchResults);
+	void FindSessions(int32 MaxSearchResults, FString MatchType = TEXT(""));
 
 	/**
 	 * 加入指定会话。

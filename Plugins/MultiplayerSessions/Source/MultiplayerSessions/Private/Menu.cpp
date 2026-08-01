@@ -321,7 +321,7 @@ void UMenu::JoinButtonClicked()
 	JoinButton->SetIsEnabled(false);
 	if (MultiplayerSessionsSubsystem)
 	{
-		MultiplayerSessionsSubsystem->FindSessions(100);
+		MultiplayerSessionsSubsystem->FindSessions(100, MatchType);
 	}
 }
 
