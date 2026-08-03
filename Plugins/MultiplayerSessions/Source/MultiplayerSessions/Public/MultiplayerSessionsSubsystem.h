@@ -20,7 +20,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FMultiplayerOnCreateSessionComplete,
 /** 会话查找完成委托（多播，C++ 绑定） */
 DECLARE_MULTICAST_DELEGATE_TwoParams(FMultiplayerOnFindSessionsComplete, const TArray<FOnlineSessionSearchResult>& SessionResults, bool bWasSuccessful);
 
-/** 会话加入完成委托（多播，C++ 绑定） */
+/** 会话加入完成委托（多播，C++ 绑定） */ 
 DECLARE_MULTICAST_DELEGATE_OneParam(FMultiplayerOnJoinSessionComplete, EOnJoinSessionCompleteResult::Type Result);
 
 /** 会话销毁完成委托（动态，可在蓝图绑定） */

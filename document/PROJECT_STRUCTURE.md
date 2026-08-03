@@ -1,0 +1,143 @@
+# Blaster 项目结构说明
+
+> 本文档用于帮助 AI / 开发者快速了解项目全貌：模块划分、类职责、联机架构与已知坑点。
+
+## 1. 项目概览
+
+| 项目 | 值 |
+|---|---|
+| 引擎 | Unreal Engine 5.5.4（`E:\Program Files\Epic Games\UE_5.5`） |
+| 项目类型 | 第三人称射击（TPS）多人联机游戏 |
+| 联机方案 | Steam Online Subsystem（`SteamDevAppId=480`，Spacewar 测试 AppID） |
+| 生成工具 | Visual Studio 2022（`E:\IDE\Microsoft Visual Studio\18`） |
+| 工程文件 | `Blaster.uproject`（`FileVersion: 3`，Modules: Blaster，Plugins: MultiplayerSessions） |
+
+## 2. 顶层目录结构
+
+```
+Blaster/
+├── Config/                          # 配置文件（DefaultEngine.ini 含联机配置）
+├── Content/                         # 资源（地图、蓝图、角色资产等）
+│   ├── Map/                         # 地图：Starter(默认)、Lobby、BlasterMap、TransitionMap
+│   ├── BluePrints/                  # 蓝图：BP_BlasterCharcter、GM_LobbyGameMode、GM_BlasterGameMode 等
+│   ├── Input/                       # Enhanced Input 动作/映射
+│   └── ...                          # 角色/武器/场景资产包
+├── Plugins/
+│   └── MultiplayerSessions/         # 自定义联机会话插件（核心）
+├── Source/
+│   └── Blaster/                     # 游戏主模块
+│       ├── GameMode/                # LobbyGameMode、BlasterGameMode
+│       ├── Charcter/                # BlasterCharacter、BlasterAnimInstance（注意拼写 Charcter）
+│       ├── Blaster.h / Blaster.cpp  # 模块入口
+│       └── Blaster.Build.cs
+├── Binaries/ Intermediate/ Saved/   # 构建产物与日志（Saved/Logs/Blaster.log 为日志位置）
+└── Blaster.uproject
+```
+
+## 3. 游戏模块 `Source/Blaster`
+
+依赖：`Core`、`CoreUObject`、`Engine`、`InputCore`、`EnhancedInput`、`Niagara`、`OnlineSubsystem`、`OnlineSubsystemSteam`、`MultiplayerSessions`
+
+| 类 | 文件 | 职责 |
+|---|---|---|
+| `ABlasterGameMode` | `GameMode/BlasterGameMode.*` | 空壳 GameMode，无自定义逻辑（蓝图子类为 GM_BlasterGameMode） |
+| `ALobbyGameMode` | `GameMode/LobbyGameMode.*` | 大厅 GameMode：`PostLogin` 时若玩家数 ≥ 2，无缝旅行（`ServerTravel`）到 `/Game/Map/BlasterMap?listen`；蓝图子类 GM_LobbyGameMode |
+| `ABlasterCharacter` | `Charcter/BlasterCharacter.*` | 玩家角色：SpringArm + FollowCamera，Enhanced Input（Move/Look/Jump）；蓝图子类 BP_BlasterCharcter |
+| `UBlasterAnimInstance` | `Charcter/BlasterAnimInstance.*` | 动画实例：暴露 GroundSpeed、bIsInAir、bIsAccelerating 供动画蓝图使用（ABP_BlasterAnim） |
+
+注意：目录名 `Charcter`（拼写错误）是既有约定，新增文件请保持此路径。
+
+## 4. 联机插件 `Plugins/MultiplayerSessions`
+
+模块依赖：`Core`、`OnlineSubsystem`、`OnlineSubsystemSteam`、`UMG`（私有：`CoreUObject`、`Engine`、`Slate`、`SlateCore`）
+
+```
+MultiplayerSessions/
+├── MultiplayerSessions.uplugin       # Runtime 模块，依赖 OnlineSubsystem / OnlineSubsystemSteam
+└── Source/MultiplayerSessions/
+    ├── Public/
+    │   ├── MultiplayerSessionsSubsystem.h   # UGameInstanceSubsystem 子类
+    │   └── Menu.h                            # UMenu : UUserWidget
+    └── Private/
+        ├── MultiplayerSessionsSubsystem.cpp
+        └── Menu.cpp
+```
+
+### 4.1 `UMultiplayerSessionsSubsystem`（核心类）
+
+`UGameInstanceSubsystem`，封装 Online Session Interface 完整生命周期，把引擎原生回调转成自定义委托供 UI 层绑定。
+
+- **公开接口**：`CreateSession(NumPublicConnections, MatchType)`、`FindSessions(MaxSearchResults, MatchType = "")`、`JoinSession(SessionResult)`、`DestroySession()`、`StartSession()`
+- **自定义委托**：
+  - `FMultiplayerOnCreateSessionComplete`（Dynamic，蓝图可绑）
+  - `FMultiplayerOnFindSessionsComplete`（C++ 多播，含结果数组）
+  - `FMultiplayerOnJoinSessionComplete`（C++ 多播，参数为 `EOnJoinSessionCompleteResult::Type`）
+  - `FMultiplayerOnDestroySessionComplete` / `FMultiplayerOnStartSessionComplete`（Dynamic）
+- **内部状态**：`SessionInterface`、`LastSessionSettings`、`LastSessionSearch`（TSharedPtr 防 GC）、各原生委托句柄、`bCreateSessionOnDestroy`（同名会话先销毁再创建）
+- **创建会话要点**（`CreateSession`）：
+  - `bIsLANMatch` = 子系统为 `NULL` 时为 true，否则 false
+  - `bUsesPresence = true`、`bUseLobbiesIfAvailable = true`（Steam 走 Lobby 流程的必需组合）
+  - `bShouldAdvertise = true`、`bAllowJoinInProgress = true`、`bAllowJoinViaPresence = true`
+  - 设置自定义键 `MatchType`（`ViaOnlineServiceAndPing`），供搜索过滤
+  - `BuildUniqueId = 1`（Steam 下会被引擎覆盖为 `GetBuildUniqueId()`，即构建版本哈希）
+- **搜索要点**（`FindSessions`）：`MaxSearchResults`、`SEARCH_LOBBIES` 查询、可选 `MatchType` 字符串过滤（引擎会转成 Steam `AddRequestLobbyListStringFilter`，避免其他使用同一 AppId 的游戏 lobby 污染结果）
+
+### 4.2 `UMenu`（UI 层）
+
+`UUserWidget` 子类，含 `HostButton` / `JoinButton`（BindWidget）。
+
+- `MenuSetup(NumOfPublicConnections = 4, TypeOfMatch = "Battle_yuyi", LobbyPath = "/Game/Map/Lobby")`：初始化并绑定子系统 5 个委托
+- **Host 流程**：`HostButtonClicked` → `CreateSession` → 成功回调中 `World->ServerTravel(PathToLobby)`（PathToLobby 自动追加 `?listen`）
+- **Join 流程**：`JoinButtonClicked` → `FindSessions(100, MatchType)` → `OnFindSessions` 遍历结果匹配 `MatchType` 后调用 `JoinSession` → 成功回调中 `GetResolvedConnectString` + `PlayerController->ClientTravel`
+- 失败时恢复按钮可用状态并屏幕输出错误
+
+## 5. 联机架构与流程
+
+### 5.1 配置（`Config/DefaultEngine.ini`）
+
+```ini
+[/Script/Engine.Engine]
++NetDriverDefinitions=(DefName="GameNetDriver",DriverClassName="OnlineSubsystemSteam.SteamNetDriver",DriverClassNameFallback="OnlineSubsystemUtils.IpNetDriver")
+
+[OnlineSubsystem]
+DefaultPlatformService=Steam
+
+[OnlineSubsystemSteam]
+bEnabled=true
+SteamDevAppId=480          ; Spacewar 测试 AppID（与其他开发项目共用，搜索会被污染）
+bInitServerOnClient=true   ; 客户端也初始化 Game Server API（listen server 必需）
+
+[/Script/OnlineSubsystemSteam.SteamNetDriver]
+NetConnectionClassName="OnlineSubsystemSteam.SteamNetConnection"
+```
+
+### 5.2 会话生命周期
+
+```
+Host:  CreateSession(4, "Battle_yuyi")
+        → Steam 创建 Lobby（bUsesPresence=true 决定 lobby 类型）
+        → 回调成功 → ServerTravel 到 Lobby?listen
+        → LobbyGameMode.PostLogin：2 人后 ServerTravel 到 BlasterMap?listen
+
+Client: FindSessions(100, "Battle_yuyi")   → 引擎转 Steam RequestLobbyList + MatchType 字符串过滤
+        → 解析结果（需 build id 一致 + 关键键齐全）
+        → JoinSession(Result)              → Steam JoinLobby
+        → 回调成功 → GetResolvedConnectString → ClientTravel 到主机
+```
+
+## 6. 已知问题与坑点（重要）
+
+1. **UE 5.5 Steam JoinSession 返回 reason 5（UnknownError）**：`FOnlineSessionSteam::JoinSession`（引擎 `OnlineSessionInterfaceSteam.cpp:856`）要求 `bUsesPresence == bUseLobbiesIfAvailable`，但 Steam 不会把 `bUseLobbiesIfAvailable` 序列化进 lobby 数据，客户端解析搜索结果时它恒为 `false`（`bUsesPresence` 从 SessionFlags 恢复为 `true`）→ 必然不匹配 → 直接失败，**Steam JoinLobby 根本不会被调用**。
+   **已修复**：`OnFindSessionsComplete` 广播前对每个结果归一化 `bUseLobbiesIfAvailable = bUsesPresence`。若再出现此问题，检查该修复是否在客户端生效。
+2. **AppId 480 搜索污染**：Spacewar 被全球开发项目共用，一次搜索最多返回 50 个 lobby，绝大多数解析失败或被 build id 过滤。已通过 MatchType 过滤缓解；正式发布应申请独立 AppId。
+3. **BuildUniqueId 过滤**：客户端只能找到 build id 完全一致的会话（`GetBuildUniqueId()` = 构建版本哈希），跨版本测试需重新打包两端。
+4. **NULL 子系统测试**：`bIsLANMatch`/`bIsLanQuery` 在 NULL 子系统下为 true；NULL 为进程内存会话，无法跨机器测试。
+5. **修复后需重新打包**：客户端与主机端必须使用同一版本的打包产物。
+
+## 7. 构建方式
+
+```powershell
+& "E:\Program Files\Epic Games\UE_5.5\Engine\Build\BatchFiles\Build.bat" BlasterEditor Win64 Development -Project="E:\01UE project\Blaster\Blaster.uproject" -WaitMutex
+```
+
+日志位置：`Saved\Logs\Blaster.log`（打包版为 `Blaster\Saved\Logs\Blaster.log`）。联机问题排查可临时在 `DefaultEngine.ini` 追加 `[Core.Log] LogOnlineSession=Verbose`、`LogOnline=Verbose`，日志中搜索 `JoinLobby` / `Found X lobbies` / `Unable to parse search result` 定位。
