@@ -24,6 +24,8 @@ class BLASTER_API AWeapon : public AActor
 
 public:
 	AWeapon();
+	
+	void ShowPickupWidget(bool bShowWidget);
 
 	UFUNCTION()
 	void OnSphereOverlap(
