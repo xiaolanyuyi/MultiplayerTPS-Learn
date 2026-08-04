@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/SphereComponent.h"
+#include "Components/WidgetComponent.h"
 #include "GameFramework/Actor.h"
 #include "Weapon.generated.h"
 
@@ -24,6 +25,22 @@ class BLASTER_API AWeapon : public AActor
 public:
 	AWeapon();
 
+	UFUNCTION()
+	void OnSphereOverlap(
+		UPrimitiveComponent* OverlappedComponent, 
+		AActor* OtherActor, 
+		UPrimitiveComponent* OtherComp, 
+		int32 OtherBodyIndex, 
+		bool bFromSweep, 
+		const FHitResult& SweepResult);
+
+	UFUNCTION()
+	void OnSphereEndOverlap(
+		UPrimitiveComponent* OverlappedComponent, 
+		AActor* OtherActor, 
+		UPrimitiveComponent* OtherComp, 
+		int32 OtherBodyIndex);
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -36,6 +53,9 @@ private:
 	
 	UPROPERTY(VisibleAnywhere, Category = "weapon properties")
 	EWeaponState WeaponState;
+	
+	UPROPERTY(VisibleAnywhere, Category = "weapon properties")
+	TObjectPtr<UWidgetComponent> PickupWidget;
 public:
 	virtual void Tick(float DeltaTime) override;
 };
