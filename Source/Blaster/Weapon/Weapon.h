@@ -60,5 +60,4 @@ private:
 	TObjectPtr<UWidgetComponent> PickupWidget;
 public:
 	virtual void Tick(float DeltaTime) override;
-	FORCEINLINE void SetWeaponState(EWeaponState State) {WeaponState = State;}
 };
