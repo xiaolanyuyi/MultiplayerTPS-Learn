@@ -66,7 +66,7 @@ void AWeapon::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* 
 	const TObjectPtr<ABlasterCharacter> BlasterCharacter = Cast<ABlasterCharacter>(OtherActor);
 	if (BlasterCharacter)
 	{
-		BlasterCharacter->AddOverlappingWeapon(this);
+		BlasterCharacter->SetOverlappingWeapon(this);
 	}
 }
 
@@ -75,7 +75,7 @@ void AWeapon::OnSphereEndOverlap(UPrimitiveComponent* OverlappedComponent, AActo
 	const TObjectPtr<ABlasterCharacter> BlasterCharacter = Cast<ABlasterCharacter>(OtherActor);
 	if (BlasterCharacter)
 	{
-		BlasterCharacter->RemoveOverlappingWeapon(this);
+		BlasterCharacter->SetOverlappingWeapon(nullptr);
 	}
 }
 

@@ -51,7 +51,7 @@ void ABlasterCharacter::OnRep_OverlappingWeapon(AWeapon* LastWeapon)
 
 void ABlasterCharacter::SetOverlappingWeapon(AWeapon* Weapon)
 {
-	if (OverlappingWeapon != Weapon)
+	if (Weapon == nullptr)
 	{
 		if (OverlappingWeapon)
 		{
@@ -66,24 +66,6 @@ void ABlasterCharacter::SetOverlappingWeapon(AWeapon* Weapon)
 		{
 			OverlappingWeapon->ShowPickupWidget(true);
 		}
-	}
-}
-
-void ABlasterCharacter::AddOverlappingWeapon(AWeapon* Weapon)
-{
-	if (Weapon)
-	{
-		OverlappingWeapons.AddUnique(Weapon);
-		SetOverlappingWeapon(Weapon);
-	}
-}
-
-void ABlasterCharacter::RemoveOverlappingWeapon(AWeapon* Weapon)
-{
-	if (Weapon)
-	{
-		OverlappingWeapons.Remove(Weapon);
-		SetOverlappingWeapon(OverlappingWeapons.Num() > 0 ? OverlappingWeapons.Last() : nullptr);
 	}
 }
 
