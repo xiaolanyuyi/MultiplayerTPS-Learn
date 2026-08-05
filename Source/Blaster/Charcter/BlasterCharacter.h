@@ -37,6 +37,9 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_OverlappingWeapon)
 	TObjectPtr<AWeapon> OverlappingWeapon;
 	
+	UPROPERTY()
+	TArray<TObjectPtr<AWeapon>> OverlappingWeapons;
+	
 	UFUNCTION()
 	void OnRep_OverlappingWeapon(AWeapon* LastWeapon);
 private:
@@ -61,5 +64,7 @@ protected:
 
 public:
 	void SetOverlappingWeapon(AWeapon* Weapon);
+	void AddOverlappingWeapon(AWeapon* Weapon);
+	void RemoveOverlappingWeapon(AWeapon* Weapon);
 	
 };
