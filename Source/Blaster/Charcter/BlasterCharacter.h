@@ -61,11 +61,15 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = Input)
 	TObjectPtr<class UInputAction> EquipAction;
+	
+	UPROPERTY(EditDefaultsOnly, Category = Input)
+	TObjectPtr<class UInputAction> CrouchAction;
 
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
 	void Jump();
 	void EquipButtonPressed();
+	void CrouchButtonPressed();
 
 protected:
 	virtual void BeginPlay() override;

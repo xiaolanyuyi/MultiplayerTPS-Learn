@@ -30,4 +30,5 @@ void UBlasterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	bIsInAir = CharacterMovement->IsFalling();
 	bIsAccelerating = CharacterMovement->GetCurrentAcceleration().SizeSquared2D() > 0.f;
 	bWeaponEquipped = BlasterCharacter->IsWeaponEquipped();
+	bIsCrouching = CharacterMovement->IsCrouching();
 }
