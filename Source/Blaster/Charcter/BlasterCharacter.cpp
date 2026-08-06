@@ -71,12 +71,9 @@ void ABlasterCharacter::ServerEquipButtonPressed_Implementation()
 
 void ABlasterCharacter::SetOverlappingWeapon(AWeapon* Weapon)
 {
-	if (Weapon == nullptr)
+	if (OverlappingWeapon)
 	{
-		if (OverlappingWeapon)
-		{
-			OverlappingWeapon->ShowPickupWidget(false);
-		}
+		OverlappingWeapon->ShowPickupWidget(false);
 	}
 	
 	OverlappingWeapon = Weapon;
@@ -87,6 +84,11 @@ void ABlasterCharacter::SetOverlappingWeapon(AWeapon* Weapon)
 			OverlappingWeapon->ShowPickupWidget(true);
 		}
 	}
+}
+
+bool ABlasterCharacter::IsWeaponEquipped()
+{
+	return (CombatComponent && CombatComponent->EquippedWeapon);
 }
 
 void ABlasterCharacter::BeginPlay()

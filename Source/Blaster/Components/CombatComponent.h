@@ -15,6 +15,7 @@ class BLASTER_API UCombatComponent : public UActorComponent
 
 public:
 	UCombatComponent();
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	friend class ABlasterCharacter;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 				  FActorComponentTickFunction* ThisTickFunction) override;
@@ -24,7 +25,7 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	UPROPERTY()
+	UPROPERTY(Replicated)
 	TObjectPtr<AWeapon> EquippedWeapon;
 	
 	UPROPERTY()
