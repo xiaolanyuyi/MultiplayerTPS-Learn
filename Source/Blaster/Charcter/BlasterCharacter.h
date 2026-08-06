@@ -43,6 +43,9 @@ private:
 	
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UCombatComponent> CombatComponent;
+	
+	UFUNCTION(Server, Reliable)
+	void ServerEquipButtonPressed();
 private:
 	UPROPERTY(EditDefaultsOnly, Category = Input)
 	TObjectPtr<class UInputMappingContext> DefaultMappingContext;

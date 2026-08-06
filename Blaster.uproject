@@ -21,6 +21,10 @@
 		{
 			"Name": "MultiplayerSessions",
 			"Enabled": true
+		},
+		{
+			"Name": "Paper2D",
+			"Enabled": false
 		}
 	],
 	"TargetPlatforms": [

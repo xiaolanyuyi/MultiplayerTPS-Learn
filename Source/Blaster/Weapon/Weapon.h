@@ -24,7 +24,7 @@ class BLASTER_API AWeapon : public AActor
 
 public:
 	AWeapon();
-	
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	void ShowPickupWidget(bool bShowWidget);
 
 	UFUNCTION()
@@ -53,12 +53,15 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "weapon properties")
 	TObjectPtr<USphereComponent> AreaSphere;
 	
-	UPROPERTY(VisibleAnywhere, Category = "weapon properties")
+	UPROPERTY(VisibleAnywhere, Category = "weapon properties", ReplicatedUsing= OnRep_WeaponState)
 	EWeaponState WeaponState;
+	
+	UFUNCTION()
+	void OnRep_WeaponState();
 	
 	UPROPERTY(VisibleAnywhere, Category = "weapon properties")
 	TObjectPtr<UWidgetComponent> PickupWidget;
 public:
 	virtual void Tick(float DeltaTime) override;
-	FORCEINLINE void SetWeaponState(EWeaponState State) {WeaponState = State;};
+	void SetWeaponState(EWeaponState State);
 };
