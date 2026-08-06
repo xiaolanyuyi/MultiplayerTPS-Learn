@@ -65,11 +65,16 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = Input)
 	TObjectPtr<class UInputAction> CrouchAction;
 
+	UPROPERTY(EditDefaultsOnly, Category = Input)
+	TObjectPtr<class UInputAction> AimAction;
+	
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
 	void Jump();
 	void EquipButtonPressed();
 	void CrouchButtonPressed();
+	void AimButtonPressed();
+	void AimButtonReleased();
 
 protected:
 	virtual void BeginPlay() override;
@@ -77,4 +82,5 @@ protected:
 public:
 	void SetOverlappingWeapon(AWeapon* Weapon);
 	bool IsWeaponEquipped();
+	bool IsAiming();
 };

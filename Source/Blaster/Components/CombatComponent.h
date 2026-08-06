@@ -23,6 +23,10 @@ public:
 	void EquipWeapon(AWeapon* WeaponToEquip);
 protected:
 	virtual void BeginPlay() override;
+	void SetAiming(bool bIsAiming); 
+	
+	UFUNCTION(Server, Reliable)
+	void ServerSetAiming(bool bIsAiming);
 
 private:
 	UPROPERTY(Replicated)
@@ -30,4 +34,7 @@ private:
 	
 	UPROPERTY()
 	TObjectPtr<ABlasterCharacter> Character;
+	
+	UPROPERTY(Replicated)
+	bool bAiming;
 };
