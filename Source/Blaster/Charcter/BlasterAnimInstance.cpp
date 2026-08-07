@@ -29,6 +29,8 @@ void UBlasterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 	GroundSpeed = BlasterCharacter->GetVelocity().Size2D();
 	bIsInAir = CharacterMovement->IsFalling();
+	VerticalVelocity = BlasterCharacter->GetVelocity().Z;
+	UE_LOG(LogTemp, Warning, TEXT("VerticalVelocity: %f"), VerticalVelocity);
 	bIsAccelerating = CharacterMovement->GetCurrentAcceleration().SizeSquared2D() > 0.f;
 	bWeaponEquipped = BlasterCharacter->IsWeaponEquipped();
 	bIsCrouching = CharacterMovement->IsCrouching();
