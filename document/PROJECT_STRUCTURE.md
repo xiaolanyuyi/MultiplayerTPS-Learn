@@ -19,7 +19,7 @@ Blaster/
 ├── Config/                          # 配置文件（DefaultEngine.ini 含联机配置）
 ├── Content/                         # 资源（地图、蓝图、角色资产等）
 │   ├── Map/                         # 地图：Starter(默认)、Lobby、BlasterMap、TransitionMap
-│   ├── BluePrints/                  # 蓝图：BP_BlasterCharcter、GM_LobbyGameMode、GM_BlasterGameMode 等
+│   ├── BluePrints/                  # 蓝图：BP_BlasterCharacter、GM_LobbyGameMode、GM_BlasterGameMode 等
 │   ├── Input/                       # Enhanced Input 动作/映射
 │   └── ...                          # 角色/武器/场景资产包
 ├── Plugins/
@@ -27,7 +27,7 @@ Blaster/
 ├── Source/
 │   └── Blaster/                     # 游戏主模块
 │       ├── GameMode/                # LobbyGameMode、BlasterGameMode
-│       ├── Charcter/                # BlasterCharacter、BlasterAnimInstance（注意拼写 Charcter）
+│       ├── Character/               # BlasterCharacter、BlasterAnimInstance
 │       ├── Blaster.h / Blaster.cpp  # 模块入口
 │       └── Blaster.Build.cs
 ├── Binaries/ Intermediate/ Saved/   # 构建产物与日志（Saved/Logs/Blaster.log 为日志位置）
@@ -42,10 +42,8 @@ Blaster/
 |---|---|---|
 | `ABlasterGameMode` | `GameMode/BlasterGameMode.*` | 空壳 GameMode，无自定义逻辑（蓝图子类为 GM_BlasterGameMode） |
 | `ALobbyGameMode` | `GameMode/LobbyGameMode.*` | 大厅 GameMode：`PostLogin` 时若玩家数 ≥ 2，无缝旅行（`ServerTravel`）到 `/Game/Map/BlasterMap?listen`；蓝图子类 GM_LobbyGameMode |
-| `ABlasterCharacter` | `Charcter/BlasterCharacter.*` | 玩家角色：SpringArm + FollowCamera，Enhanced Input（Move/Look/Jump）；蓝图子类 BP_BlasterCharcter |
-| `UBlasterAnimInstance` | `Charcter/BlasterAnimInstance.*` | 动画实例：暴露 GroundSpeed、bIsInAir、bIsAccelerating 供动画蓝图使用（ABP_BlasterAnim） |
-
-注意：目录名 `Charcter`（拼写错误）是既有约定，新增文件请保持此路径。
+| `ABlasterCharacter` | `Character/BlasterCharacter.*` | 玩家角色：SpringArm + FollowCamera，Enhanced Input（Move/Look/Jump）；蓝图子类 BP_BlasterCharacter |
+| `UBlasterAnimInstance` | `Character/BlasterAnimInstance.*` | 动画实例：暴露 GroundSpeed、bIsInAir、bIsAccelerating 供动画蓝图使用（ABP_BlasterAnim） |
 
 ## 4. 联机插件 `Plugins/MultiplayerSessions`
 

@@ -1,9 +1,9 @@
-﻿// Open Game Make For CFDC
+// Open Game Make For CFDC
 
 
 #include "CombatComponent.h"
 
-#include "Blaster/Charcter/BlasterCharacter.h"
+#include "Blaster/Character/BlasterCharacter.h"
 #include "Engine/SkeletalMeshSocket.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
