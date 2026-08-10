@@ -64,4 +64,5 @@ private:
 public:
 	virtual void Tick(float DeltaTime) override;
 	void SetWeaponState(EWeaponState State);
+	FORCEINLINE USkeletalMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
 };
