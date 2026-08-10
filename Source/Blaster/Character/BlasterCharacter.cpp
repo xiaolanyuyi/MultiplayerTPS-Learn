@@ -238,7 +238,14 @@ void ABlasterCharacter::Look(const FInputActionValue& Value)
 
 void ABlasterCharacter::Jump()
 {
-	ACharacter::Jump();
+	if (bIsCrouched)
+	{
+		UnCrouch();
+	}
+	else
+	{
+		ACharacter::Jump();
+	}
 }
 
 void ABlasterCharacter::EquipButtonPressed()
