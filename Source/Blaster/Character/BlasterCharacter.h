@@ -10,6 +10,7 @@
 #include "Blaster/Components/CombatComponent.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Components/WidgetComponent.h"
+#include "Blaster/BlasterTypes/TuringInPlace.h"
 #include "BlasterCharacter.generated.h"
 
 UCLASS()
@@ -48,8 +49,12 @@ private:
 	void ServerEquipButtonPressed();
 	
 	float AO_Yaw;
+	float InterpAO_Yaw;
 	float AO_Pitch;
 	FRotator StartingAimRotation;
+	
+	ETuringInPlace TuringInPlace;
+	void TurnInPlace(float DeltaTime);
 private:
 	UPROPERTY(EditDefaultsOnly, Category = Input)
 	TObjectPtr<class UInputMappingContext> DefaultMappingContext;
@@ -91,4 +96,5 @@ public:
 	AWeapon* GetEquippedWeapon();
 	FORCEINLINE float GetAO_Yaw() const { return AO_Yaw; }
 	FORCEINLINE float GetAO_Pitch() const { return AO_Pitch; }
+	FORCEINLINE ETuringInPlace GetTuringInPlace() const { return TuringInPlace; }
 };

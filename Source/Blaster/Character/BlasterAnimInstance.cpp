@@ -35,6 +35,7 @@ void UBlasterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	EquippedWeapon = BlasterCharacter->GetEquippedWeapon();
 	bIsCrouching = CharacterMovement->IsCrouching();
 	bAiming = BlasterCharacter->IsAiming();
+	TuringInPlace = BlasterCharacter->GetTuringInPlace();
 	
 	FRotator AimRotaion = BlasterCharacter->GetBaseAimRotation();
 	FRotator MovementRotation = UKismetMathLibrary::MakeRotFromX(BlasterCharacter->GetVelocity());

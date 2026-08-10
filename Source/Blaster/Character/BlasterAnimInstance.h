@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
 #include "Blaster/Weapon/Weapon.h"
+#include "Blaster/BlasterTypes/TuringInPlace.h"
 #include "BlasterAnimInstance.generated.h"
 
 UCLASS()
@@ -57,4 +58,7 @@ private:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Movement", meta = (AllowPrivateAccess = "true"))
 	FTransform LeftHandTransform;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Movement", meta = (AllowPrivateAccess = "true"))
+	ETuringInPlace TuringInPlace;
 };
