@@ -26,7 +26,7 @@ public:
 	AWeapon();
 	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	void ShowPickupWidget(bool bShowWidget);
-	void Fire();
+	virtual void Fire(const FVector& HitTarget);
 
 	UFUNCTION()
 	void OnSphereOverlap(

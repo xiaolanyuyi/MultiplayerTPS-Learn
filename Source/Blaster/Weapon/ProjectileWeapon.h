@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Projectile.h"
 #include "Weapon.h"
 #include "ProjectileWeapon.generated.h"
 
@@ -13,10 +14,14 @@ class BLASTER_API AProjectileWeapon : public AWeapon
 
 public:
 	AProjectileWeapon();
-
+	virtual void Fire(const FVector& HitTarget) override;
 protected:
 	virtual void BeginPlay() override;
 
 public:
 	virtual void Tick(float DeltaTime) override;
+	
+private:
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AProjectile> ProjectileClass;	
 };
