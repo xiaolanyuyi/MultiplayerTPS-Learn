@@ -44,6 +44,14 @@ void AWeapon::ShowPickupWidget(bool bShowWidget)
 	}
 }
 
+void AWeapon::Fire()
+{
+	if (FireAnimation)
+	{
+		WeaponMesh->PlayAnimation(FireAnimation, false);
+	} 
+}
+
 void AWeapon::BeginPlay()
 {
 	Super::BeginPlay();

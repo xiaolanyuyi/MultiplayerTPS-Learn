@@ -26,6 +26,7 @@ public:
 	AWeapon();
 	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	void ShowPickupWidget(bool bShowWidget);
+	void Fire();
 
 	UFUNCTION()
 	void OnSphereOverlap(
@@ -61,6 +62,9 @@ private:
 	
 	UPROPERTY(VisibleAnywhere, Category = "weapon properties")
 	TObjectPtr<UWidgetComponent> PickupWidget;
+	
+	UPROPERTY(EditAnywhere, Category = "weapon properties")
+	TObjectPtr<UAnimationAsset> FireAnimation;
 public:
 	virtual void Tick(float DeltaTime) override;
 	void SetWeaponState(EWeaponState State);
