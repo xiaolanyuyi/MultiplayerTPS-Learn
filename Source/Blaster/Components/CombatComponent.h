@@ -37,6 +37,8 @@ protected:
 	
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastFire();
+	
+	void TraceUnderCrosshairs(FHitResult& TraceHitResult);
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
 	TObjectPtr<AWeapon> EquippedWeapon;
