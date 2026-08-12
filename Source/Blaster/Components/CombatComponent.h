@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blaster/Weapon/Weapon.h"
 #include "Components/ActorComponent.h"
 #include "CombatComponent.generated.h"
+
+class AWeapon;
 
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))

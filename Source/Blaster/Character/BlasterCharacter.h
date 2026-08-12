@@ -4,14 +4,15 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "Camera/CameraComponent.h"
-#include "GameFramework/SpringArmComponent.h"
 #include "InputActionValue.h"
-#include "Blaster/Components/CombatComponent.h"
-#include "Blaster/Weapon/Weapon.h"
-#include "Components/WidgetComponent.h"
 #include "Blaster/BlasterTypes/TuringInPlace.h"
 #include "BlasterCharacter.generated.h"
+
+class UCameraComponent;
+class USpringArmComponent;
+class UWidgetComponent;
+class UCombatComponent;
+class AWeapon;
 
 UCLASS()
 class BLASTER_API ABlasterCharacter : public ACharacter

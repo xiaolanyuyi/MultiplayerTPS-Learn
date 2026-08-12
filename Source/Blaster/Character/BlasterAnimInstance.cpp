@@ -1,5 +1,7 @@
-#include "BlasterAnimInstance.h"
+﻿#include "BlasterAnimInstance.h"
 #include "Blaster/Character/BlasterCharacter.h"
+#include "Blaster/Weapon/Weapon.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 

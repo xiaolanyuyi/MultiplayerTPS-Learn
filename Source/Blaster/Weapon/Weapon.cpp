@@ -1,9 +1,12 @@
-// Open Game Make For CFDC
+﻿// Open Game Make For CFDC
 
 
 #include "Weapon.h"
 
 #include "Blaster/Character/BlasterCharacter.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/SphereComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Net/UnrealNetwork.h"
 
 
@@ -119,4 +122,3 @@ void AWeapon::OnSphereEndOverlap(UPrimitiveComponent* OverlappedComponent, AActo
 		BlasterCharacter->SetOverlappingWeapon(nullptr);
 	}
 }
-

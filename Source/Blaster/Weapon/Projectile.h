@@ -3,9 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Components/BoxComponent.h"
 #include "GameFramework/Actor.h"
 #include "Projectile.generated.h"
+
+class UBoxComponent;
+class UProjectileMovementComponent;
 
 UCLASS()
 class BLASTER_API AProjectile : public AActor

@@ -2,6 +2,8 @@
 
 #include "Projectile.h"
 
+#include "Components/BoxComponent.h"
+
 
 AProjectile::AProjectile()
 {
@@ -26,4 +28,3 @@ void AProjectile::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 }
-

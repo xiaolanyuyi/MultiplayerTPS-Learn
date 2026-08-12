@@ -3,10 +3,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Components/SphereComponent.h"
-#include "Components/WidgetComponent.h"
 #include "GameFramework/Actor.h"
 #include "Weapon.generated.h"
+
+class USphereComponent;
+class UWidgetComponent;
+class USkeletalMeshComponent;
 
 UENUM(BlueprintType)
 enum class EWeaponState : uint8 {

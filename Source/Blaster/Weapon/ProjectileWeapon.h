@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Projectile.h"
 #include "Weapon.h"
 #include "ProjectileWeapon.generated.h"
+
+class AProjectile;
 
 UCLASS()
 class BLASTER_API AProjectileWeapon : public AWeapon

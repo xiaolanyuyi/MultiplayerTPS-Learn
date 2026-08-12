@@ -2,6 +2,7 @@
 
 #include "ProjectileWeapon.h"
 
+#include "Blaster/Weapon/Projectile.h"
 #include "Engine/SkeletalMeshSocket.h"
 
 
@@ -44,4 +45,3 @@ void AProjectileWeapon::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 }
-

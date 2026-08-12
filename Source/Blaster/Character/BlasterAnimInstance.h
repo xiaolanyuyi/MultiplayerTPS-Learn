@@ -2,9 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
-#include "Blaster/Weapon/Weapon.h"
 #include "Blaster/BlasterTypes/TuringInPlace.h"
 #include "BlasterAnimInstance.generated.h"
+
+class AWeapon;
 
 UCLASS()
 class BLASTER_API UBlasterAnimInstance : public UAnimInstance

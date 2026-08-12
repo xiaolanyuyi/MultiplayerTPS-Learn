@@ -2,10 +2,16 @@
 
 
 #include "BlasterCharacter.h"
+#include "Blaster/Components/CombatComponent.h"
+#include "Blaster/Weapon/Weapon.h"
+#include "Camera/CameraComponent.h"
+#include "Components/WidgetComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "Engine/GameInstance.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Net/UnrealNetwork.h"
