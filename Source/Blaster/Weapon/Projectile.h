@@ -24,6 +24,9 @@ private:
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UBoxComponent> CollisionBox;
 	
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UProjectileMovementComponent> ProjectileMovementComponent;
+	
 public:
 	virtual void Tick(float DeltaTime) override;
 };
