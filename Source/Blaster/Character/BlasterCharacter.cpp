@@ -162,6 +162,13 @@ void ABlasterCharacter::BeginPlay()
 	{
 		OverheadWidget->SetOwnerPlayer(GameInstance->GetFirstGamePlayer());
 	}
+
+	OnTakeAnyDamage.AddDynamic(this, &ABlasterCharacter::ReceiveDamage);
+}
+
+void ABlasterCharacter::ReceiveDamage(AActor* DamageActor, float Damage, const UDamageType* DamageType, AController* InstigatorController, AActor* DamageCauser)
+{
+	Health = FMath::Clamp(Health - Damage, 0.f, MaxHealth);
 }
 
 void ABlasterCharacter::AimOffset(float DeltaTime)
