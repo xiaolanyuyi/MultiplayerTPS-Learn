@@ -19,6 +19,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UStaticMeshComponent> CasingMesh;
@@ -31,5 +32,13 @@ private:
 	float ShellEjectionImpulse;
 
 	UPROPERTY(EditAnywhere)
+	float ShellLifespan;
+
+	UPROPERTY(EditAnywhere)
+	int32 MaxShells;
+
+	UPROPERTY(EditAnywhere)
 	TObjectPtr<USoundCue> ShellSound;
+
+	static TArray<TWeakObjectPtr<ACasing>> AliveCasings;
 };
