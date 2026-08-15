@@ -3,7 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Sound/SoundCue.h"
 
-TArray<TWeakObjectPtr<ACasing>> ACasing::AliveCasings;
+TMap<UWorld*, TArray<TWeakObjectPtr<ACasing>>> ACasing::AliveCasings;
 
 ACasing::ACasing()
 {
@@ -11,7 +11,8 @@ ACasing::ACasing()
 
 	CasingMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CasingMesh"));
 	SetRootComponent(CasingMesh);
-	CasingMesh->SetCollisionResponseToChannel(ECollisionChannel::ECC_Camera, ECollisionResponse::ECR_Ignore);
+	CasingMesh->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
+	CasingMesh->SetCollisionResponseToChannel(ECollisionChannel::ECC_WorldStatic, ECollisionResponse::ECR_Block);
 	CasingMesh->SetSimulatePhysics(true);
 	CasingMesh->SetEnableGravity(true);
 	CasingMesh->SetNotifyRigidBodyCollision(true);
@@ -24,11 +25,17 @@ void ACasing::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (AliveCasings.Num() >= MaxShells)
+	UWorld* World = GetWorld();
+	TArray<TWeakObjectPtr<ACasing>>& CasingsInWorld = AliveCasings.FindOrAdd(World);
+	CasingsInWorld.RemoveAll([](const TWeakObjectPtr<ACasing>& Casing)
 	{
-		AliveCasings[0]->Destroy();
+		return !Casing.IsValid();
+	});
+	if (CasingsInWorld.Num() >= MaxShells)
+	{
+		CasingsInWorld[0]->Destroy();
 	}
-	AliveCasings.Add(this);
+	CasingsInWorld.Add(this);
 
 	CasingMesh->OnComponentHit.AddDynamic(this, &ACasing::OnHit);
 	CasingMesh->AddImpulse(GetActorForwardVector() * ShellEjectionImpulse);
@@ -38,7 +45,29 @@ void ACasing::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
 
-	AliveCasings.Remove(this);
+	UWorld* World = GetWorld();
+	if (World)
+	{
+		if (TArray<TWeakObjectPtr<ACasing>>* CasingsInWorld = AliveCasings.Find(World))
+		{
+			CasingsInWorld->Remove(this);
+			if (CasingsInWorld->IsEmpty())
+			{
+				AliveCasings.Remove(World);
+			}
+		}
+	}
+	else
+	{
+		for (auto It = AliveCasings.CreateIterator(); It; ++It)
+		{
+			It.Value().Remove(this);
+			if (It.Value().IsEmpty())
+			{
+				It.RemoveCurrent();
+			}
+		}
+	}
 }
 
 void ACasing::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
@@ -52,9 +81,4 @@ void ACasing::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitive
 		);
 	}
 	SetLifeSpan(ShellLifespan);
-}
-
-void ACasing::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
 }

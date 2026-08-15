@@ -15,8 +15,6 @@ class BLASTER_API ACasing : public AActor
 public:
 	ACasing();
 
-	virtual void Tick(float DeltaTime) override;
-
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -40,5 +38,5 @@ private:
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<USoundCue> ShellSound;
 
-	static TArray<TWeakObjectPtr<ACasing>> AliveCasings;
+	static TMap<UWorld*, TArray<TWeakObjectPtr<ACasing>>> AliveCasings;
 };
