@@ -18,16 +18,20 @@
 Blaster/
 ├── Config/                          # 配置文件（DefaultEngine.ini 含联机配置）
 ├── Content/                         # 资源（地图、蓝图、角色资产等）
-│   ├── Map/                         # 地图：Starter(默认)、Lobby、BlasterMap、TransitionMap
+│   ├── Map/                         # 地图：Starter(默认)、Lobby、BlasterMap、TestMap、TransitionMap
 │   ├── BluePrints/                  # 蓝图：BP_BlasterCharacter、GM_LobbyGameMode、GM_BlasterGameMode 等
 │   ├── Input/                       # Enhanced Input 动作/映射
-│   └── ...                          # 角色/武器/场景资产包
+│   └── ...                          # 角色/武器/场景资产包（Lyra 动画资源、音效、FX）
 ├── Plugins/
 │   └── MultiplayerSessions/         # 自定义联机会话插件（核心）
 ├── Source/
 │   └── Blaster/                     # 游戏主模块
+│       ├── BlasterTypes/            # 共享类型（ETuringInPlace 等）
 │       ├── GameMode/                # LobbyGameMode、BlasterGameMode
 │       ├── Character/               # BlasterCharacter、BlasterAnimInstance
+│       ├── Components/              # CombatComponent
+│       ├── Weapon/                  # Weapon、ProjectileWeapon、Projectile、ProjectileBullet、Casing
+│       ├── HUD/                     # OverheadWidget
 │       ├── Blaster.h / Blaster.cpp  # 模块入口
 │       └── Blaster.Build.cs
 ├── Binaries/ Intermediate/ Saved/   # 构建产物与日志（Saved/Logs/Blaster.log 为日志位置）
@@ -36,14 +40,22 @@ Blaster/
 
 ## 3. 游戏模块 `Source/Blaster`
 
-依赖：`Core`、`CoreUObject`、`Engine`、`InputCore`、`EnhancedInput`、`Niagara`、`OnlineSubsystem`、`OnlineSubsystemSteam`、`MultiplayerSessions`
+依赖：`Core`、`CoreUObject`、`Engine`、`InputCore`、`EnhancedInput`、`Niagara`、`OnlineSubsystem`、`OnlineSubsystemSteam`、`MultiplayerSessions`、`UMG`（私有：`Slate`、`SlateCore`）
 
 | 类 | 文件 | 职责 |
 |---|---|---|
 | `ABlasterGameMode` | `GameMode/BlasterGameMode.*` | 空壳 GameMode，无自定义逻辑（蓝图子类为 GM_BlasterGameMode） |
 | `ALobbyGameMode` | `GameMode/LobbyGameMode.*` | 大厅 GameMode：`PostLogin` 时若玩家数 ≥ 2，无缝旅行（`ServerTravel`）到 `/Game/Map/BlasterMap?listen`；蓝图子类 GM_LobbyGameMode |
-| `ABlasterCharacter` | `Character/BlasterCharacter.*` | 玩家角色：SpringArm + FollowCamera，Enhanced Input（Move/Look/Jump）；蓝图子类 BP_BlasterCharacter |
-| `UBlasterAnimInstance` | `Character/BlasterAnimInstance.*` | 动画实例：暴露 GroundSpeed、bIsInAir、bIsAccelerating 供动画蓝图使用（ABP_BlasterAnim） |
+| `ABlasterCharacter` | `Character/BlasterCharacter.*` | 玩家角色：SpringArm + FollowCamera，Enhanced Input（Move/Look/Jump/Equip/Crouch/Aim/Fire），`UCombatComponent`、头顶 `OverheadWidget`；复制 `OverlappingWeapon`；AimOffset / TurnInPlace / FABRIK 数据源；Health/MaxHealth（`ReceiveDamage` 接 `OnTakeAnyDamage`）；`NetUpdateFrequency=66`；蓝图子类 BP_BlasterCharacter |
+| `UBlasterAnimInstance` | `Character/BlasterAnimInstance.*` | 动画实例：暴露 GroundSpeed、bIsInAir、VerticalVelocity、bIsAccelerating、bWeaponEquipped、bIsCrouching、bAiming、YawOffset、AO_Yaw/AO_Pitch、LeftHandTransform、TuringInPlace 供动画蓝图使用（ABP_BlasterAnim） |
+| `UCombatComponent` | `Components/CombatComponent.*` | 战斗组件（replicated）：装备武器（RightHandSocket 挂载）、瞄准（`bAiming` + `ServerSetAiming` RPC）、开火（`ServerFire` → `MulticastFire`，命中点 `FVector_NetQuantize` 传输）、准星射线 `TraceUnderCrosshairs`、Base/AimWalkSpeed |
+| `AWeapon` | `Weapon/Weapon.*` | 武器基类：WeaponMesh、AreaSphere（拾取 Overlap）、PickupWidget、复制 `WeaponState`、`Fire()` 播放枪口动画并从 AmmoEject Socket 生成弹壳 |
+| `AProjectileWeapon` | `Weapon/ProjectileWeapon.*` | 投射物武器：`Fire` 时从 MuzzleFlash Socket 生成 `ProjectileClass`（仅服务端） |
+| `AProjectile` | `Weapon/Projectile.*` | 投射物基类（replicated）：CollisionBox、ProjectileMovementComponent、Tracer 拖尾、命中粒子/音效、`Destroyed()` 清理；服务端 `OnHit` |
+| `AProjectileBullet` | `Weapon/ProjectileBullet.*` | 子弹投射物：命中 `head` 骨骼时爆头伤害翻倍，`ApplyDamage` 结算 |
+| `ACasing` | `Weapon/Casing.*` | 弹壳（模拟物理）：Eject 冲量、碰撞音效、寿命销毁；静态数组限制场上弹壳上限（MaxShells=50） |
+| `UOverheadWidget` | `HUD/OverheadWidget.*` | 头顶 Widget：显示 Local/Remote Net Role（调试用） |
+| `ETuringInPlace` | `BlasterTypes/TuringInPlace.h` | 原地转体状态枚举（Left/Right/NotTurning） |
 
 ## 4. 联机插件 `Plugins/MultiplayerSessions`
 
@@ -115,7 +127,7 @@ NetConnectionClassName="OnlineSubsystemSteam.SteamNetConnection"
 Host:  CreateSession(4, "Battle_yuyi")
         → Steam 创建 Lobby（bUsesPresence=true 决定 lobby 类型）
         → 回调成功 → ServerTravel 到 Lobby?listen
-        → LobbyGameMode.PostLogin：2 人后 ServerTravel 到 BlasterMap?listen
+        → LobbyGameMode.PostLogin：玩家数 ≥ 2 后 ServerTravel 到 BlasterMap?listen
 
 Client: FindSessions(100, "Battle_yuyi")   → 引擎转 Steam RequestLobbyList + MatchType 字符串过滤
         → 解析结果（需 build id 一致 + 关键键齐全）

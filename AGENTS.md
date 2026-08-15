@@ -14,7 +14,7 @@ Blaster is an Unreal Engine 5 (5.5.x) third-person multiplayer shooter (C++ / En
 - When porting, rename the `Muzimi` prefix to `Blaster` (e.g. `MuzimiCharacter` → `BlasterCharacter`) and fold `MuzimiTypes` enums into the new code. `Muzimi.Build.cs` deps map 1:1 to `Blaster.Build.cs` (already includes Niagara, UMG, OnlineSubsystemSteam — most ports need no Build.cs changes).
 
 ## Current Implementation State
-`Source/Blaster` currently implements only: Character (`Character/`), `CombatComponent` (`Components/`), `Weapon` (base), GameModes (Lobby/Blaster), `OverheadWidget` (HUD), and the animation instance. Everything else (projectiles, hitscan, pickups, buffs, lag compensation, HUD overlay, PlayerState/Controller, teams, CTF) exists only in `Reference/` and must be ported. Don't assume an active-project class exists — check `Reference/` first.
+`Source/Blaster` currently implements: Character (`Character/`), `CombatComponent` (`Components/`), Weapons (`Weapon/`: base `Weapon`, `ProjectileWeapon`, `Projectile`, `ProjectileBullet`, `Casing`), GameModes (Lobby/Blaster), `OverheadWidget` (HUD), and the animation instance (incl. AimOffset / Turning-in-Place / FABRIK IK). Still in `Reference/` only and must be ported: hitscan weapons, pickups, buffs, lag compensation, HUD overlay (crosshair/ammo), PlayerState/Controller, teams, CTF, elimination/respawn. Don't assume an active-project class exists — check `Reference/` first.
 
 ## Repo-Specific Gotchas
 - `document/PROJECT_STRUCTURE.md` (Chinese) contains the full session-lifecycle analysis and known pitfalls — read it before touching networking code. `.agents/` and `document/` are **gitignored** (local-only; other machines won't have them) but `Reference/` and `Plugins/` are tracked.
