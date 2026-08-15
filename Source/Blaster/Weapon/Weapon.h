@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "Weapon.generated.h"
 
+class ACasing;
 class USphereComponent;
 class UWidgetComponent;
 class USkeletalMeshComponent;
@@ -67,6 +68,9 @@ private:
 	
 	UPROPERTY(EditAnywhere, Category = "weapon properties")
 	TObjectPtr<UAnimationAsset> FireAnimation;
+	
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<ACasing> CasingClass;
 public:
 	virtual void Tick(float DeltaTime) override;
 	void SetWeaponState(EWeaponState State);
