@@ -101,6 +101,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 	
 	if (Controller)
 	{
+		// 缓存 HUD，避免每帧 Cast
 		if (HUD == nullptr)
 		{
 			HUD = Cast<ACFDCHUD>(Controller->GetHUD());
@@ -108,6 +109,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 		
 		if (HUD)
 		{
+			// 从当前武器复制准星贴图；无武器时清空，不显示准星
 			if (EquippedWeapon)
 			{
 				HUDPackage.CrosshairsCenter = EquippedWeapon->CrosshairsCenter;
@@ -125,6 +127,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 				HUDPackage.CrosshairsBottom = nullptr;
 			}
 
+			// 移动速度因子：把水平速度 [0, MaxWalkSpeed] 映射到 [0, 1]
 			FVector2D WalkSpeedRange(0.f, Character->GetCharacterMovement()->MaxWalkSpeed);
 			FVector2D VelocityMultiplierRange(0.f, 1.f);
 			FVector Velocity = Character->GetVelocity();
@@ -135,6 +138,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 				VelocityMultiplierRange,
 				Velocity.Size()
 			);
+			// 空中因子：落地时慢慢收拢，掉落时快速展开
 			if (Character->GetCharacterMovement()->IsFalling())
 			{
 				CrosshairInAirFactor = FMath::FInterpTo(CrosshairInAirFactor, 2.25f, DeltaTime, 2.25f);
@@ -143,6 +147,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 			{
 				CrosshairInAirFactor = FMath::FInterpTo(CrosshairInAirFactor, 0.f, DeltaTime, 30.f);
 			}
+			// 瞄准因子：瞄准时收拢准星
 			if (bAiming)
 			{
 				CrosshairAimFactor = FMath::FInterpTo(CrosshairAimFactor, 0.58f, DeltaTime, 30.f);
@@ -152,15 +157,17 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 				CrosshairAimFactor = FMath::FInterpTo(CrosshairAimFactor, 0.f, DeltaTime, 30.f);
 			}
 
+			// 射击因子：开枪瞬间由 FireButtonPressed 置为 0.75，之后逐渐衰减回 0
 			CrosshairShootingFactor = FMath::FInterpTo(CrosshairShootingFactor, 0.f, DeltaTime, 40.f);
 
+			// 准星颜色固定为白色；综合各因子计算扩散量
 			HUDPackage.CrosshairsColor = FLinearColor::White;
 			HUDPackage.CrosshairsSpread =
-				0.5f +
-				CrosshairVelocityFactor +
-				CrosshairInAirFactor -
-				CrosshairAimFactor +
-				CrosshairShootingFactor;
+				0.5f + // 基础扩散
+				CrosshairVelocityFactor + // 移动越大扩散越大
+				CrosshairInAirFactor - // 空中扩散
+				CrosshairAimFactor + // 瞄准收拢
+				CrosshairShootingFactor; // 射击扩散
 			HUD->SetHUDPackage(HUDPackage);
 		}
 	}

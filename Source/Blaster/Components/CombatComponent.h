@@ -58,10 +58,18 @@ private:
 	UPROPERTY()
 	TObjectPtr<ACFDCHUD> HUD;
 	
+	/**
+	* HUD 与准星
+	*/
+	// 传给 HUD 的准星数据包（贴图、扩散、颜色）
 	FHUDPackage HUDPackage;
+	// 移动速度因子：[0, MaxWalkSpeed] 映射到 [0, 1]，速度越快准星扩散越大
 	float CrosshairVelocityFactor;
+	// 空中因子：掉落时增大扩散，落地后收拢
 	float CrosshairInAirFactor;
+	// 瞄准因子：瞄准时收拢准星
 	float CrosshairAimFactor;
+	// 射击因子：开枪瞬间置为 0.75，随后逐渐衰减
 	float CrosshairShootingFactor;
 	
 	UPROPERTY(Replicated)
