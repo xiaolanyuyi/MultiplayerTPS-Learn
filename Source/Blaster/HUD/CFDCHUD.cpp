@@ -5,6 +5,7 @@
 void ACFDCHUD::DrawHUD()
 {
 	Super::DrawHUD();
+	
 	FVector2D ViewportSize;
 	if (GEngine)
 	{
@@ -29,12 +30,12 @@ void ACFDCHUD::DrawHUD()
 		}
 		if (HUDPackage.CrosshairsTop)
 		{
-			FVector2D Spread(0.f, SpreadScaled);
+			FVector2D Spread(0.f, -SpreadScaled);
 			DrawCrosshair(HUDPackage.CrosshairsTop, ViewportCenter, Spread, HUDPackage.CrosshairsColor);
 		}
 		if (HUDPackage.CrosshairsBottom)
 		{
-			FVector2D Spread(0.f, -SpreadScaled);
+			FVector2D Spread(0.f, SpreadScaled);
 			DrawCrosshair(HUDPackage.CrosshairsBottom, ViewportCenter, Spread, HUDPackage.CrosshairsColor);
 		}
 	}
@@ -47,15 +48,13 @@ void ACFDCHUD::BeginPlay()
 
 void ACFDCHUD::DrawCrosshair(UTexture2D* Texture, FVector2D ViewportCenter, FVector2D Spread, FLinearColor CrosshairsColor)
 {
-	if (!Texture)
-	{
-		return;
-	}
+	if (!Texture) return;
+
 	const float TextureWidth = Texture->GetSizeX();
 	const float TextureHeight = Texture->GetSizeY();
 	const FVector2D TextureDrawPoint(
 		ViewportCenter.X - (TextureWidth / 2.f) + Spread.X,
-		ViewportCenter.Y - (TextureHeight / 2.f + Spread.Y)
+		ViewportCenter.Y - (TextureHeight / 2.f) + Spread.Y
 	);
 	DrawTexture(
 		Texture,

@@ -154,6 +154,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 
 			CrosshairShootingFactor = FMath::FInterpTo(CrosshairShootingFactor, 0.f, DeltaTime, 40.f);
 
+			HUDPackage.CrosshairsColor = FLinearColor::White;
 			HUDPackage.CrosshairsSpread =
 				0.5f +
 				CrosshairVelocityFactor +
