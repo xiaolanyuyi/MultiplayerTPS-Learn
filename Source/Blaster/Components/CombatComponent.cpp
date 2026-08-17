@@ -9,6 +9,7 @@
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Camera/CameraComponent.h"
+#include "CollisionQueryParams.h"
 #include "Engine/Engine.h"
 #include "Engine/SkeletalMeshSocket.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -280,11 +281,16 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 	}
 	FVector End = Start + (CrosshairWorldDirection * TRACE_LENGTH);
 
+	// 忽略自己的角色，避免抬头时射线命中自己的网格导致 HitTarget 落在自己身上
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(Character);
+
 	GetWorld()->LineTraceSingleByChannel(
 		TraceHitResult,
 		Start,
 		End,
-		ECollisionChannel::ECC_Visibility
+		ECollisionChannel::ECC_Visibility,
+		QueryParams
 	);
 	if (!TraceHitResult.bBlockingHit)
 	{

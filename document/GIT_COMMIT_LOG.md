@@ -1,6 +1,6 @@
 # Blaster 项目 Git 提交小结（按小节）
 
-> 按课程小节（P4.x / P5.x）与开发阶段分组，总结每次提交做了什么。生成自 `git log`（master 分支 62 条提交）。
+> 按课程小节（P4.x / P5.x）与开发阶段分组，总结每次提交做了什么。生成自 `git log`（master 分支 72 条提交）。
 
 ## 阶段零：项目初始化与联机插件（2026-07-13 ~ 08-03）
 
@@ -101,14 +101,11 @@
 | `07a3f85` | Crosshair Spread | 因子注释完善；`Controller`/`HUD` 缓存（每帧 Cast → 一次）；射击因子插值衰减 |
 | `6b95d61` | P6.5 Correcting the weapon rotation | 枪口对准准星命中点：`RightHandTransform`/`RightHandRotation`/`bLocallyControlled` 动画变量；`GetHitTarget()`；`TickComponent` 每帧 `TraceUnderCrosshairs` 更新 `HitTarget`（本地控制端）；ABP 消费 `RightHandRotation` + `bLocallyControlled` |
 | `0d93b31` | some bug fix | 修复：`Hand_R` socket 在武器资产上不存在（改为 `GetBoneTransform(0)` 根骨骼位置，与参考回退行为一致）；`SetHUDCrosshairs` 移入 `IsLocallyControlled` 块；`FireButtonPressed` 补 `CrosshairShootingFactor = 0.75f`（射击扩散此前不生效） |
-
-### 待提交（工作区，zoom 相关）
-
-| 内容 | 文件 |
-|---|---|
-| 瞄准缩放（Zoom FOV） | `CombatComponent.*`（`DefaultFOV`/`CurrentFOV`/`ZoomInterpSpeed`/`InterpFOV`，BeginPlay 捕获相机 FOV，瞄准时插值到武器 `ZoomedFOV`）；`Weapon.h`（`ZoomedFOV=30`/`ZoomInterpSpeed=20` + getter）；`BlasterCharacter.h`（`GetFollowCamera()`）；BP_BlasterCharacter / BP_AssaultRifle 资源更新 |
+| `aa2d90e` | P6.6 Zoom while aiming | 瞄准缩放：`Weapon.h` 新增 `ZoomedFOV=30`/`ZoomInterpSpeed=20` + getter；`CombatComponent.*` 新增 `DefaultFOV`/`CurrentFOV`/`ZoomInterpSpeed`/`InterpFOV`（BeginPlay 捕获相机 FOV，瞄准时插值到武器 `ZoomedFOV`，松开回 `DefaultFOV`）；`BlasterCharacter.h` 新增 `GetFollowCamera()`；BP_BlasterCharacter / BP_AssaultRifle 资源更新 |
+| `125e4d6` | P6.7 Shrink Crosshairs while Aiming | 瞄准收拢准星功能实际已在 P6.2（`7a4555a`）完成（`CrosshairAimFactor` 瞄准时插值至 0.58 并在 spread 合成中减法）；本提交仅为注释排版调整 |
+| `187de8c` | P6.8 Disable crosshair color feedback | 新增空接口 `IInteractWithCrosshairsInterface`（`Interfaces/`），`ABlasterCharacter` 实现该接口；角色网格显式 `ECC_Visibility=Block`（准星射线可命中角色）；`TraceUnderCrosshairs` 中"命中角色变红"逻辑注释掉，准星颜色固定白色 |
 
 ## 阶段小结（当前进度）
 
-- **已完成**：项目骨架 → Steam 联机插件（含 UE 5.5 `bUseLobbiesIfAvailable` 修复）→ 大厅/无缝旅行 → 角色基础移动 → 武器拾取与装备（复制 + RPC）→ 全套角色动画状态（蹲/跑/跳/瞄准/AimOffset/转体/FABRIK IK）→ 投射物射击全链路（生成/拖尾/命中/伤害）→ 弹壳物理 → HUD 准星（五向贴图 + 移动/空中/瞄准/射击四因子扩散）→ 枪口对准准星命中点（根骨骼锚点 + LookAt 插值）→ 瞄准缩放（FOV 插值）。
+- **已完成**：项目骨架 → Steam 联机插件（含 UE 5.5 `bUseLobbiesIfAvailable` 修复）→ 大厅/无缝旅行 → 角色基础移动 → 武器拾取与装备（复制 + RPC）→ 全套角色动画状态（蹲/跑/跳/瞄准/AimOffset/转体/FABRIK IK）→ 投射物射击全链路（生成/拖尾/命中/伤害）→ 弹壳物理 → HUD 准星（五向贴图 + 移动/空中/瞄准/射击四因子扩散）→ 枪口对准准星命中点（根骨骼锚点 + LookAt 插值）→ 瞄准缩放（FOV 插值）→ 交互接口 `IInteractWithCrosshairsInterface`（空接口，命中变红逻辑暂注释，准星固定白色）。
 - **尚未实现**（存在于 `Reference/`，待移植）：弹药/生命 HUD 叠加层、PlayerState、命中滞后补偿（Lag Compensation）、拾取物/增益（Pickups/Buffs）、队伍系统与夺旗模式（CTF）、淘汰与重生。

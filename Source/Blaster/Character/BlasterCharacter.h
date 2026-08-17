@@ -69,6 +69,11 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = Combat)
 	float Health = 100.f;
 
+	UPROPERTY(EditAnywhere)
+	float CameraThreshold = 200.f;
+
+	void HideCameraIfCharacterClose();
+
 private:
 	UPROPERTY(EditDefaultsOnly, Category = Input)
 	TObjectPtr<class UInputMappingContext> DefaultMappingContext;
