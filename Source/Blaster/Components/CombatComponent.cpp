@@ -91,8 +91,8 @@ void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		FHitResult HitResult;
 		TraceUnderCrosshairs(HitResult);
 		HitTarget = HitResult.ImpactPoint;
+		SetHUDCrosshairs(DeltaTime);
 	}
-	SetHUDCrosshairs(DeltaTime);
 	
 }
 
@@ -201,6 +201,7 @@ void UCombatComponent::FireButtonPressed(bool bPressed)
 	bFireButtonPressed = bPressed;
 	if (bFireButtonPressed)
 	{
+		CrosshairShootingFactor = 0.75f;
 		FHitResult HitResult; 
 		TraceUnderCrosshairs(HitResult);
 		ServerFire(HitResult.ImpactPoint);

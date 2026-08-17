@@ -61,7 +61,7 @@ void UBlasterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	if (BlasterCharacter->IsLocallyControlled() && EquippedWeapon)
 	{
 		bLocallyControlled = true;
-		RightHandTransform = EquippedWeapon->GetWeaponMesh()->GetSocketTransform(FName("Hand_R"), ERelativeTransformSpace::RTS_World);
+		RightHandTransform = EquippedWeapon->GetWeaponMesh()->GetBoneTransform(0);
 		FRotator LookAtRotation = UKismetMathLibrary::FindLookAtRotation(
 			RightHandTransform.GetLocation(),
 			RightHandTransform.GetLocation() + (RightHandTransform.GetLocation() - BlasterCharacter->GetHitTarget())
