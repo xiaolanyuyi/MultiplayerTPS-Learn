@@ -31,7 +31,8 @@ Blaster/
 │       ├── Character/               # BlasterCharacter、BlasterAnimInstance
 │       ├── Components/              # CombatComponent
 │       ├── Weapon/                  # Weapon、ProjectileWeapon、Projectile、ProjectileBullet、Casing
-│       ├── HUD/                     # OverheadWidget
+│       ├── HUD/                     # CFDCHUD、OverheadWidget
+│       ├── PlayerController/        # BlasterPlayerController
 │       ├── Blaster.h / Blaster.cpp  # 模块入口
 │       └── Blaster.Build.cs
 ├── Binaries/ Intermediate/ Saved/   # 构建产物与日志（Saved/Logs/Blaster.log 为日志位置）
@@ -46,10 +47,12 @@ Blaster/
 |---|---|---|
 | `ABlasterGameMode` | `GameMode/BlasterGameMode.*` | 空壳 GameMode，无自定义逻辑（蓝图子类为 GM_BlasterGameMode） |
 | `ALobbyGameMode` | `GameMode/LobbyGameMode.*` | 大厅 GameMode：`PostLogin` 时若玩家数 ≥ 2，无缝旅行（`ServerTravel`）到 `/Game/Map/BlasterMap?listen`；蓝图子类 GM_LobbyGameMode |
-| `ABlasterCharacter` | `Character/BlasterCharacter.*` | 玩家角色：SpringArm + FollowCamera，Enhanced Input（Move/Look/Jump/Equip/Crouch/Aim/Fire），`UCombatComponent`、头顶 `OverheadWidget`；复制 `OverlappingWeapon`；AimOffset / TurnInPlace / FABRIK 数据源；Health/MaxHealth（`ReceiveDamage` 接 `OnTakeAnyDamage`）；`NetUpdateFrequency=66`；蓝图子类 BP_BlasterCharacter |
-| `UBlasterAnimInstance` | `Character/BlasterAnimInstance.*` | 动画实例：暴露 GroundSpeed、bIsInAir、VerticalVelocity、bIsAccelerating、bWeaponEquipped、bIsCrouching、bAiming、YawOffset、AO_Yaw/AO_Pitch、LeftHandTransform、TuringInPlace 供动画蓝图使用（ABP_BlasterAnim） |
-| `UCombatComponent` | `Components/CombatComponent.*` | 战斗组件（replicated）：装备武器（RightHandSocket 挂载）、瞄准（`bAiming` + `ServerSetAiming` RPC）、开火（`ServerFire` → `MulticastFire`，命中点 `FVector_NetQuantize` 传输）、准星射线 `TraceUnderCrosshairs`、Base/AimWalkSpeed |
-| `AWeapon` | `Weapon/Weapon.*` | 武器基类：WeaponMesh、AreaSphere（拾取 Overlap）、PickupWidget、复制 `WeaponState`、`Fire()` 播放枪口动画并从 AmmoEject Socket 生成弹壳 |
+| `ABlasterCharacter` | `Character/BlasterCharacter.*` | 玩家角色：SpringArm + FollowCamera，Enhanced Input（Move/Look/Jump/Equip/Crouch/Aim/Fire），`UCombatComponent`、头顶 `OverheadWidget`；复制 `OverlappingWeapon`；AimOffset / TurnInPlace / FABRIK 数据源；Health/MaxHealth（`ReceiveDamage` 接 `OnTakeAnyDamage`）；`GetHitTarget()`/`GetFollowCamera()`；`NetUpdateFrequency=66`；蓝图子类 BP_BlasterCharacter |
+| `UBlasterAnimInstance` | `Character/BlasterAnimInstance.*` | 动画实例：暴露 GroundSpeed、bIsInAir、VerticalVelocity、bIsAccelerating、bWeaponEquipped、bIsCrouching、bAiming、YawOffset、AO_Yaw/AO_Pitch、LeftHandTransform、TuringInPlace、RightHandTransform、RightHandRotation、bLocallyControlled 供动画蓝图使用（ABP_BlasterAnim） |
+| `UCombatComponent` | `Components/CombatComponent.*` | 战斗组件（replicated）：装备武器（RightHandSocket 挂载）、瞄准（`bAiming` + `ServerSetAiming` RPC）、开火（`ServerFire` → `MulticastFire`，命中点 `FVector_NetQuantize` 传输）、准星射线 `TraceUnderCrosshairs`（每帧更新 `HitTarget`）、`SetHUDCrosshairs`（准星贴图 + 速度/空中/瞄准/射击四因子扩散）、瞄准缩放 `InterpFOV`（`DefaultFOV`↔武器 `ZoomedFOV` 插值）、Base/AimWalkSpeed |
+| `ACFDCHUD` | `HUD/CFDCHUD.*` | HUD（蓝图子类 BP_HUD）：`FHUDPackage` 准星数据包（五向贴图 + spread + 颜色），`DrawHUD` 居中绘制准星（CrosshairSpreadMax 缩放扩散，屏幕 Y 轴向下：上准星负偏移、下准星正偏移） |
+| `ABlasterPlayerController` | `PlayerController/BlasterPlayerController.*` | 玩家控制器（空壳，蓝图子类 BP_BlasterController）；后续用于时间同步/分数等 |
+| `AWeapon` | `Weapon/Weapon.*` | 武器基类：WeaponMesh、AreaSphere（拾取 Overlap）、PickupWidget、复制 `WeaponState`、`Fire()` 播放枪口动画并从 AmmoEject Socket 生成弹壳；Crosshair 贴图 ×5（public）、`ZoomedFOV`/`ZoomInterpSpeed`（瞄准缩放参数） |
 | `AProjectileWeapon` | `Weapon/ProjectileWeapon.*` | 投射物武器：`Fire` 时从 MuzzleFlash Socket 生成 `ProjectileClass`（仅服务端） |
 | `AProjectile` | `Weapon/Projectile.*` | 投射物基类（replicated）：CollisionBox、ProjectileMovementComponent、Tracer 拖尾、命中粒子/音效、`Destroyed()` 清理；服务端 `OnHit` |
 | `AProjectileBullet` | `Weapon/ProjectileBullet.*` | 子弹投射物：命中 `head` 骨骼时爆头伤害翻倍，`ApplyDamage` 结算 |
@@ -143,6 +146,8 @@ Client: FindSessions(100, "Battle_yuyi")   → 引擎转 Steam RequestLobbyList 
 3. **BuildUniqueId 过滤**：客户端只能找到 build id 完全一致的会话（`GetBuildUniqueId()` = 构建版本哈希），跨版本测试需重新打包两端。
 4. **NULL 子系统测试**：`bIsLANMatch`/`bIsLanQuery` 在 NULL 子系统下为 true；NULL 为进程内存会话，无法跨机器测试。
 5. **修复后需重新打包**：客户端与主机端必须使用同一版本的打包产物。
+6. **武器 socket 命名**：`Assault_Rifle_A` 网格/骨架上的 socket 只有 `MuzzleFlash`、`AmmoEject`（骨架另有 `LeftHandSocket`，参考项目的 `Hand_R` 在此资产上不存在）。枪口对准逻辑用 `GetBoneTransform(0)`（根骨骼世界变换，恰好位于右手握把位置）替代参考的 `Hand_R` socket 查询；若换用其他武器资产需重新确认 socket 名与根骨骼位置。
+7. **左手指向 socket 定义在骨架上**：`LeftHandSocket` 定义在 `Assault_Rifle_A_Skeleton`（骨架）而非网格资产上，调整位置需打开**骨架编辑器**（`Content/MilitaryWeapSilver/Weapons/Animations/Assault_Rifle_A_Skeleton`）；想在网格编辑器里调需在网格上新建同名覆盖 socket。
 
 ## 7. 构建方式
 

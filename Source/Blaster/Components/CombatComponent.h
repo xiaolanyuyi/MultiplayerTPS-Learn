@@ -75,6 +75,19 @@ private:
 	// 准星射线命中点（本地控制端每帧由 TraceUnderCrosshairs 更新）
 	FVector HitTarget;
 	
+	/**
+	* Aiming and FOV
+	*/
+	// 未瞄准时的视场角；BeginPlay 时从相机获取
+	float DefaultFOV;
+
+	float CurrentFOV;
+
+	UPROPERTY(EditAnywhere, Category = Combat)
+	float ZoomInterpSpeed = 20.f;
+
+	void InterpFOV(float DeltaTime);
+	
 	UPROPERTY(Replicated)
 	bool bAiming;
 	

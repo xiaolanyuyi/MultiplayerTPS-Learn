@@ -90,8 +90,25 @@
 | `3b6f0c5` | P5.10 Projectile Hit Events | 服务端 `OnHit` 销毁投射物；`Destroyed()` 播放命中粒子/音效；新增 `AProjectileBullet`（命中 `head` 骨骼时爆头伤害翻倍，`ApplyDamage`）；角色新增 `Health/MaxHealth` + `ReceiveDamage`（OnTakeAnyDamage） |
 | `b5f1254` | P5.11 Bullet Shells | `ACasing` 弹壳类（模拟物理 + 弹射冲量 + 碰撞音效 + 立即销毁）；武器 `AmmoEject` Socket 处生成弹壳 |
 | `65194b7` | P5.12 Shell Physics | 弹壳改为落地后 `SetLifeSpan` 延迟销毁；静态数组 `AliveCasings` 限制场上最多 `MaxShells(50)` 个，超出时销毁最旧的 |
+| `79d297b` | P5.13 Shell Physics Polish | 弹壳物理打磨 |
+
+## P6 章节：HUD、准星与瞄准缩放（2026-08-17）
+
+| 提交 | 小节 | 内容 |
+|---|---|---|
+| `7a4555a` | P6.2 HUD and player controller | `ACFDCHUD`（`FHUDPackage` 准星数据包 + `DrawCrosshair` 绘制，含五向准星贴图）；`ABlasterPlayerController` 空壳；`Weapon` 新增 5 个 Crosshair 贴图属性（public）；`SetHUDCrosshairs` 完整实现：贴图填充/清空、速度/空中/瞄准因子插值、扩散合成 |
+| `6808591` | P6.3 Draw Crosshairs | 修正准星绘制：DrawTexture 坐标减半尺寸居中；上/下准星 spread 方向修正（屏幕 Y 轴向下：上为负、下为正）；准星颜色置白（此前 FLinearColor 默认黑色导致不显示） |
+| `07a3f85` | Crosshair Spread | 因子注释完善；`Controller`/`HUD` 缓存（每帧 Cast → 一次）；射击因子插值衰减 |
+| `6b95d61` | P6.5 Correcting the weapon rotation | 枪口对准准星命中点：`RightHandTransform`/`RightHandRotation`/`bLocallyControlled` 动画变量；`GetHitTarget()`；`TickComponent` 每帧 `TraceUnderCrosshairs` 更新 `HitTarget`（本地控制端）；ABP 消费 `RightHandRotation` + `bLocallyControlled` |
+| `0d93b31` | some bug fix | 修复：`Hand_R` socket 在武器资产上不存在（改为 `GetBoneTransform(0)` 根骨骼位置，与参考回退行为一致）；`SetHUDCrosshairs` 移入 `IsLocallyControlled` 块；`FireButtonPressed` 补 `CrosshairShootingFactor = 0.75f`（射击扩散此前不生效） |
+
+### 待提交（工作区，zoom 相关）
+
+| 内容 | 文件 |
+|---|---|
+| 瞄准缩放（Zoom FOV） | `CombatComponent.*`（`DefaultFOV`/`CurrentFOV`/`ZoomInterpSpeed`/`InterpFOV`，BeginPlay 捕获相机 FOV，瞄准时插值到武器 `ZoomedFOV`）；`Weapon.h`（`ZoomedFOV=30`/`ZoomInterpSpeed=20` + getter）；`BlasterCharacter.h`（`GetFollowCamera()`）；BP_BlasterCharacter / BP_AssaultRifle 资源更新 |
 
 ## 阶段小结（当前进度）
 
-- **已完成**：项目骨架 → Steam 联机插件（含 UE 5.5 `bUseLobbiesIfAvailable` 修复）→ 大厅/无缝旅行 → 角色基础移动 → 武器拾取与装备（复制 + RPC）→ 全套角色动画状态（蹲/跑/跳/瞄准/AimOffset/转体/FABRIK IK）→ 投射物射击全链路（生成/拖尾/命中/伤害）→ 弹壳物理。
-- **尚未实现**（存在于 `Reference/`，待移植）：HUD 准星/弹药 UI、PlayerState/PlayerController、命中滞后补偿（Lag Compensation）、拾取物/增益（Pickups/Buffs）、队伍系统与夺旗模式（CTF）、淘汰与重生。
+- **已完成**：项目骨架 → Steam 联机插件（含 UE 5.5 `bUseLobbiesIfAvailable` 修复）→ 大厅/无缝旅行 → 角色基础移动 → 武器拾取与装备（复制 + RPC）→ 全套角色动画状态（蹲/跑/跳/瞄准/AimOffset/转体/FABRIK IK）→ 投射物射击全链路（生成/拖尾/命中/伤害）→ 弹壳物理 → HUD 准星（五向贴图 + 移动/空中/瞄准/射击四因子扩散）→ 枪口对准准星命中点（根骨骼锚点 + LookAt 插值）→ 瞄准缩放（FOV 插值）。
+- **尚未实现**（存在于 `Reference/`，待移植）：弹药/生命 HUD 叠加层、PlayerState、命中滞后补偿（Lag Compensation）、拾取物/增益（Pickups/Buffs）、队伍系统与夺旗模式（CTF）、淘汰与重生。
