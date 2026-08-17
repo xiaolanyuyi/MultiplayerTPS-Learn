@@ -154,6 +154,12 @@ AWeapon* ABlasterCharacter::GetEquippedWeapon()
 	return CombatComponent->EquippedWeapon;
 }
 
+FVector ABlasterCharacter::GetHitTarget() const
+{
+	if (CombatComponent == nullptr) return FVector::ZeroVector;
+	return CombatComponent->HitTarget;
+}
+
 void ABlasterCharacter::BeginPlay()
 {
 	Super::BeginPlay();

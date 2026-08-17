@@ -71,6 +71,9 @@ private:
 	float CrosshairAimFactor;
 	// 射击因子：开枪瞬间置为 0.75，随后逐渐衰减
 	float CrosshairShootingFactor;
+
+	// 准星射线命中点（本地控制端每帧由 TraceUnderCrosshairs 更新）
+	FVector HitTarget;
 	
 	UPROPERTY(Replicated)
 	bool bAiming;
