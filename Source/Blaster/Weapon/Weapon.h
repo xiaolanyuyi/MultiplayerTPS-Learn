@@ -10,6 +10,7 @@ class ACasing;
 class USphereComponent;
 class UWidgetComponent;
 class USkeletalMeshComponent;
+class UTexture2D;
 
 UENUM(BlueprintType)
 enum class EWeaponState : uint8 {
@@ -71,7 +72,23 @@ private:
 	
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<ACasing> CasingClass;
+
 public:
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	TObjectPtr<UTexture2D> CrosshairsCenter;
+
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	TObjectPtr<UTexture2D> CrosshairsLeft;
+
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	TObjectPtr<UTexture2D> CrosshairsRight;
+
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	TObjectPtr<UTexture2D> CrosshairsTop;
+
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	TObjectPtr<UTexture2D> CrosshairsBottom;
+
 	virtual void Tick(float DeltaTime) override;
 	void SetWeaponState(EWeaponState State);
 	FORCEINLINE USkeletalMeshComponent* GetWeaponMesh() const { return WeaponMesh; }

@@ -5,8 +5,10 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Engine/NetSerialization.h"
+#include "Blaster/HUD/CFDCHUD.h"
 #include "CombatComponent.generated.h"
 
+class ABlasterPlayerController;
 class AWeapon;
 
 
@@ -41,12 +43,26 @@ protected:
 	void MulticastFire(const FVector_NetQuantize& TraceHitTarget);
 	
 	void TraceUnderCrosshairs(FHitResult& TraceHitResult);
+	
+	void SetHUDCrosshairs(float DeltaTime);
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
 	TObjectPtr<AWeapon> EquippedWeapon;
 	
 	UPROPERTY()
 	TObjectPtr<ABlasterCharacter> Character;
+	
+	UPROPERTY()
+	TObjectPtr<ABlasterPlayerController> Controller;
+	
+	UPROPERTY()
+	TObjectPtr<ACFDCHUD> HUD;
+	
+	FHUDPackage HUDPackage;
+	float CrosshairVelocityFactor;
+	float CrosshairInAirFactor;
+	float CrosshairAimFactor;
+	float CrosshairShootingFactor;
 	
 	UPROPERTY(Replicated)
 	bool bAiming;
