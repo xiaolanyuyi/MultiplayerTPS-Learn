@@ -5,6 +5,7 @@
 
 #include "Blaster/Character/BlasterCharacter.h"
 #include "Blaster/HUD/CFDCHUD.h"
+#include "Blaster/Interfaces/InteractWithCrosshairsInterface.h"
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Camera/CameraComponent.h"
@@ -175,8 +176,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 			// 射击因子：开枪瞬间由 FireButtonPressed 置为 0.75，之后逐渐衰减回 0
 			CrosshairShootingFactor = FMath::FInterpTo(CrosshairShootingFactor, 0.f, DeltaTime, 40.f);
 
-			// 准星颜色固定为白色；综合各因子计算扩散量
-			HUDPackage.CrosshairsColor = FLinearColor::White;
+			// 综合各因子计算扩散量（颜色由 TraceUnderCrosshairs 按命中对象设置）
 			HUDPackage.CrosshairsSpread =
 				0.5f + // 基础扩散
 				CrosshairVelocityFactor + // 移动越大扩散越大
@@ -291,4 +291,17 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 		TraceHitResult.Location = Start + (CrosshairWorldDirection * TRACEAIR_MAXLENGTH);
 		TraceHitResult.ImpactPoint = Start + (CrosshairWorldDirection * TRACEAIR_MAXLENGTH);
 	}
+
+	// 准星颜色固定为白色
+	// 注：之前实现了"准星瞄准实现 IInteractWithCrosshairsInterface 的对象时变红"的逻辑
+	// （命中角色显示红色，否则白色），当前玩法不需要该反馈，已注释；如需启用取消注释即可。
+	// if (TraceHitResult.GetActor() && TraceHitResult.GetActor()->Implements<UInteractWithCrosshairsInterface>())
+	// {
+	// 	HUDPackage.CrosshairsColor = FLinearColor::Red;
+	// }
+	// else
+	// {
+	// 	HUDPackage.CrosshairsColor = FLinearColor::White;
+	// }
+	HUDPackage.CrosshairsColor = FLinearColor::White;
 }
